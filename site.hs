@@ -85,8 +85,8 @@ main = do
   setLocaleEncoding utf8
   hakyllConfig <- hakyllConfigFromEnvironment
   hakyllWith hakyllConfig $ do
-    -- Prefix all routes with "blog/"
-    let blogRoutePrefix r = prefixRouteWith "blog/" `composeRoutes` r
+    -- Routes use outputRoutePrefix from siteLayout. That prefix is empty:
+    -- _site/ is unprefixed, and the /blog/ mount is applied by `just sync`.
 
     -----------------------------------------------------------------------------
     -- Static Content
@@ -94,15 +94,15 @@ main = do
     -----------------------------------------------------------------------------
 
     match "images/**" $ do
-      route $ blogRoutePrefix idRoute
+      route $ prefixOutputRoute idRoute
       compile copyFileCompiler
 
     match "js/**" $ do
-      route $ blogRoutePrefix idRoute
+      route $ prefixOutputRoute idRoute
       compile copyFileCompiler
 
     match "css/**" $ do
-      route $ blogRoutePrefix idRoute
+      route $ prefixOutputRoute idRoute
       compile compressCssCompiler
 
     -----------------------------------------------------------------------------
@@ -111,9 +111,9 @@ main = do
 
     -- Take markdown from pages/*.markdown,
     -- delete the "pages/" part from route,
-    -- so e.g. pages/foo.markdown -> blog/foo.html
+    -- so e.g. pages/foo.markdown -> foo.html
     match "pages/*" $ do
-      route $ blogRoutePrefix $ gsubRoute "pages/" (const "") `composeRoutes` setExtension "html"
+      route $ prefixOutputRoute $ gsubRoute "pages/" (const "") `composeRoutes` setExtension "html"
       compile $
         pandocCompiler'
           >>= loadAndApplyTemplate "templates/page-body.html" defaultContext
@@ -132,11 +132,11 @@ main = do
 
     -- Each blogpost,
     --     to: posts/<category>/<date>-<title>.markdown
-    --   from: blog/posts/<category>/<date>-<title>.html
+    --   from: posts/<category>/<date>-<title>.html
     --
     -- (category sometimes empty).
     match postsGlob $ do
-      route $ blogRoutePrefix $ setExtension "html"
+      route $ prefixOutputRoute $ setExtension "html"
       compile $ do
         let postContext =
               field "nextPost" (lookupPostUrl nextPostMap)
@@ -165,7 +165,7 @@ main = do
     -- Blog pagination:
     --   to: index.html, 2/index.html, 3/index.html, etc.
     paginateRules paginate $ \index itemsForPage -> do
-      route $ blogRoutePrefix idRoute
+      route $ prefixOutputRoute idRoute
       compile $ do
         let allContext =
               constField "title" "Blog"
@@ -179,29 +179,29 @@ main = do
     -- Blog tags:
     --   to: tags/<tag>.html
     tagsRules tags $ \tag postsPattern -> do
-      route $ blogRoutePrefix idRoute
+      route $ prefixOutputRoute idRoute
       postListRules ("Posts tagged \"" ++ tag ++ "\"") postsPattern
 
     -- Blog categories:
     --   to: categories/<category>.html
     tagsRules categories $ \tag postsPattern -> do
-      route $ blogRoutePrefix idRoute
+      route $ prefixOutputRoute idRoute
       postListRules ("Posts in category \"" ++ tag ++ "\"") postsPattern
 
     -- List of all blog posts in one page.
     create ["archive.html"] $ do
-      route $ blogRoutePrefix idRoute
+      route $ prefixOutputRoute idRoute
       postListRules "Archives" postsGlob
 
     -- Dynamically generate CSS file for pandoc syntax highlighting.
     create ["css/syntax.css"] $ do
-      route $ blogRoutePrefix idRoute
+      route $ prefixOutputRoute idRoute
       compile $ do
         makeItem $ styleToCss pandocHighlightStyle
 
     -- Blog atom feed.
     create ["atom.xml"] $ do
-      route $ blogRoutePrefix idRoute
+      route $ prefixOutputRoute idRoute
       compile $ do
         -- Use the blogpost's body as its $description$ in the Atom feed.
         let feedItemContext = defaultContext <> bodyField "description"
@@ -235,6 +235,14 @@ prefixRouteWith :: String -> Routes
 prefixRouteWith prefix =
   customRoute $ \id -> prefix ++ toFilePath id
 
+-- | Apply `outputRoutePrefix` from `siteLayout`.
+-- An empty prefix leaves the route unchanged, so `_site` stays unprefixed.
+prefixOutputRoute :: Routes -> Routes
+prefixOutputRoute routes =
+  case outputRoutePrefix siteLayout of
+    "" -> routes
+    prefix -> prefixRouteWith prefix `composeRoutes` routes
+
 --------------------------------------------------------------------------------
 
 -- | RSS feed configuration.
@@ -245,7 +253,7 @@ feedConfiguration =
       feedDescription = "RSS feed for Richard Goulter's blog",
       feedAuthorName = "Richard Goulter",
       feedAuthorEmail = "richard.goulter+blog@gmail.com",
-      feedRoot = "http://www.rgoulter.com/blog/"
+      feedRoot = publicBlogBase siteLayout
     }
 
 --------------------------------------------------------------------------------
