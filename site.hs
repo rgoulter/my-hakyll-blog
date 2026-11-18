@@ -16,6 +16,7 @@ import Text.Blaze.Html5 qualified as H
 import Text.Blaze.Html5.Attributes qualified as A
 import Text.Pandoc qualified as PD
 import Text.Pandoc.Highlighting (Style, breezeDark, pygments, styleToCss)
+import Text.Pandoc.Transforms (headerShift)
 
 -- for tags, follow tutorial from:
 -- http://javran.github.io/posts/2014-03-01-add-tags-to-your-hakyll-blog.html
@@ -204,11 +205,13 @@ pandocDarkHighlightStyle = breezeDark
 -- | Pandoc compiler settings.
 pandocCompiler' :: Compiler (Item String)
 pandocCompiler' =
-  pandocCompilerWith
+  pandocCompilerWithTransform
     defaultHakyllReaderOptions
     defaultHakyllWriterOptions
       { PD.writerHighlightStyle = Just pandocHighlightStyle
       }
+    -- The template already renders the title as h1; shift content headings down one level.
+    (headerShift 1)
 
 --------------------------------------------------------------------------------
 
