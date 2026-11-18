@@ -13,6 +13,26 @@ I've added onto `site.hs` which the default does have include:
 
 * Next/Previous Post links in the post.
 
+## URL layout
+
+The public site is <https://rgoulter.com/blog/>.
+`siteLayout` in `site.hs` names the public URL and the Hakyll output prefix.
+`publicBlogBase` is `https://rgoulter.com/blog`, with no trailing slash.
+Hakyll joins that string to a root-absolute path such as `/atom.xml` or `/posts/example.html`.
+A trailing slash on the base produces `//` in the Atom feed.
+
+Hakyll writes an unprefixed `_site/`.
+`outputRoutePrefix` is empty, so the build has `posts/`, `images/`, `css/`, and `atom.xml` at the top of `_site`.
+The provider justfile's `sync` recipe rsyncs `./_site/` into the host tree's `blog/` directory.
+The published paths are `/blog/posts`, `/blog/images`, `/blog/css`, and `/blog/atom.xml`.
+
+Pages link to Hakyll-site-root paths: `/posts/...`, `/images/...`, and `/css/...`.
+`relativizeUrls` rewrites those to relative URLs, which resolve under the `/blog/` mount.
+A `/blog/posts` or `/blog/images` link is a site-root path with an extra `blog/` segment.
+`relativizeUrls` keeps that segment,
+ and the public `/blog/` mount adds another,
+ so the browser requests `/blog/blog/...`.
+
 ## Runtime Configuration
 
 The following environment variables can be set,
