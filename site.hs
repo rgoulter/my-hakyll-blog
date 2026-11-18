@@ -19,7 +19,7 @@ import Text.Blaze.Html.Renderer.String (renderHtml)
 import qualified Text.Blaze.Html5 as H
 import qualified Text.Blaze.Html5.Attributes as A
 import qualified Text.Pandoc as PD
-import Text.Pandoc.Highlighting (Style, pygments, styleToCss)
+import Text.Pandoc.Highlighting (Style, breezeDark, pygments, styleToCss)
 
 -- for tags, follow tutorial from:
 -- http://javran.github.io/posts/2014-03-01-add-tags-to-your-hakyll-blog.html
@@ -195,11 +195,14 @@ main = do
       route $ prefixOutputRoute idRoute
       postListRules "Archives" postsGlob
 
-    -- Dynamically generate CSS file for pandoc syntax highlighting.
-    create ["css/syntax.css"] $ do
+    -- Pandoc syntax highlighting. templates/default.html loads both sheets.
+    create ["css/syntax-light.css"] $ do
       route $ prefixOutputRoute idRoute
-      compile $ do
-        makeItem $ styleToCss pandocHighlightStyle
+      compile $ makeItem $ styleToCss pandocHighlightStyle
+
+    create ["css/syntax-dark.css"] $ do
+      route $ prefixOutputRoute idRoute
+      compile $ makeItem $ styleToCss pandocDarkHighlightStyle
 
     -- Blog atom feed.
     create ["atom.xml"] $ do
@@ -217,9 +220,13 @@ main = do
 
 --------------------------------------------------------------------------------
 
--- | Pandoc style theme to use for code highlighting.
+-- | Pandoc style for syntax-light.css. Code spans use this style.
 pandocHighlightStyle :: Style
 pandocHighlightStyle = pygments
+
+-- | Pandoc style for syntax-dark.css (prefers-color-scheme: dark).
+pandocDarkHighlightStyle :: Style
+pandocDarkHighlightStyle = breezeDark
 
 -- | Pandoc compiler settings.
 pandocCompiler' :: Compiler (Item String)
