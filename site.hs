@@ -29,6 +29,30 @@ postsGlob = "posts/**.markdown"
 blogPageForPageNumber :: Int -> Identifier
 blogPageForPageNumber index = fromFilePath $ (if index == 1 then "" else show index ++ "/") ++ "index.html"
 
+-- | Public URL and Hakyll output prefix for this site.
+--
+-- `publicBlogBase` is https://rgoulter.com/blog with no trailing slash.
+-- Hakyll joins that string to a root-absolute path (`/atom.xml`, `/posts/...`).
+-- A trailing slash on the base produces `//` in the feed.
+--
+-- `outputRoutePrefix` is empty.
+-- The build writes `posts/`, `images/`, `css/`, and `atom.xml` at the top of `_site/`.
+-- The provider `just sync` recipe rsyncs `./_site/` into the host tree's `blog/` directory.
+-- In-page links use Hakyll-site-root paths (`/posts/...`, `/images/...`, `/css/...`).
+-- `relativizeUrls` turns those into relative links under the `/blog/` mount.
+-- See README, "URL layout".
+data SiteLayout = SiteLayout
+  { publicBlogBase :: String,
+    outputRoutePrefix :: String
+  }
+
+siteLayout :: SiteLayout
+siteLayout =
+  SiteLayout
+    { publicBlogBase = "https://rgoulter.com/blog",
+      outputRoutePrefix = ""
+    }
+
 --------------------------------------------------------------------------------
 hakyllConfigFromEnvironment :: IO Configuration
 hakyllConfigFromEnvironment = do
