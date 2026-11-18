@@ -69,6 +69,30 @@
           default = pkgs.callPackage ./default.nix {inherit ghcVersion;};
         };
 
+        # Builds provider-example.com in the sandbox and checks the URL contract.
+        # The destination is a temp dir inside the build, not the source _site/.
+        checks.site-layout =
+          pkgs.runCommand "my-hakyll-blog-site-layout" {
+            nativeBuildInputs = [
+              config.packages.default
+              pkgs.python3
+            ];
+          } ''
+            set -eu
+            dest="$TMPDIR/site"
+            mkdir -p "$dest" "$TMPDIR/store" "$TMPDIR/tmp"
+            env \
+              HAKYLL_PROVIDER_DIRECTORY=${./provider-example.com} \
+              HAKYLL_DESTINATION_DIRECTORY="$dest" \
+              HAKYLL_STORE_DIRECTORY="$TMPDIR/store" \
+              HAKYLL_TMP_DIRECTORY="$TMPDIR/tmp" \
+              HAKYLL_IN_MEMORY_CACHE=false \
+              my-hakyll-blog build
+            python3 ${./scripts/check_site_layout.py} "$dest"
+            mkdir -p "$out"
+            touch "$out/ok"
+          '';
+
         treefmt = import ./treefmt.nix;
       };
     };
