@@ -33,6 +33,14 @@ A `/blog/posts` or `/blog/images` link is a site-root path with an extra `blog/`
  and the public `/blog/` mount adds another,
  so the browser requests `/blog/blog/...`.
 
+## Layout
+
+The Hakyll rules are in `site.hs`.
+Pure helpers (adjacent-post map, date sorting, teasers, configuration parsing)
+are in the `Blog.Helpers` library under `src/`,
+with tests in `test/`
+(`cabal test`, or the check phase of the nix build).
+
 ## Runtime Configuration
 
 The following environment variables can be set,
