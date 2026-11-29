@@ -7,6 +7,8 @@
   hakyll,
   lib,
   pandoc,
+  tasty,
+  tasty-hunit,
   time,
 }:
 mkDerivation {
@@ -30,6 +32,13 @@ mkDerivation {
     hakyll
     pandoc
     time
+  ];
+  testHaskellDepends = [
+    base
+    containers
+    hakyll
+    tasty
+    tasty-hunit
   ];
   description = "Static site generator for Richard Goulter's blog";
   license = lib.meta.getLicenseFromSpdxId "BSD-3-Clause";
