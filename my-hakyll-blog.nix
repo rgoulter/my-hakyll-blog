@@ -6,6 +6,7 @@
   filepath,
   hakyll,
   lib,
+  pandoc,
   time,
 }:
 mkDerivation {
@@ -20,7 +21,10 @@ mkDerivation {
     containers
     filepath
     hakyll
+    pandoc
     time
   ];
-  license = lib.licenses.bsd3;
+  description = "Static site generator for Richard Goulter's blog";
+  license = lib.meta.getLicenseFromSpdxId "BSD-3-Clause";
+  mainProgram = "my-hakyll-blog";
 }
