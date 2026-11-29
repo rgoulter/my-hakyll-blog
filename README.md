@@ -13,6 +13,14 @@ I've added onto `site.hs` which the default does have include:
 
 * Next/Previous Post links in the post.
 
+## Layout
+
+The Hakyll rules are in `site.hs`.
+Pure helpers (adjacent-post map, date sorting, teasers, configuration parsing)
+are in the `Blog.Helpers` library under `src/`,
+with tests in `test/`
+(`cabal test`, or the check phase of the nix build).
+
 ## Runtime Configuration
 
 The following environment variables can be set,
