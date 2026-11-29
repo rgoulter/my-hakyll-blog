@@ -13,3 +13,4 @@ provider-rgoulter.com*
 dist-newstyle
 .direnv
 .devenv
+!provider-example.com/**/*.markdown
