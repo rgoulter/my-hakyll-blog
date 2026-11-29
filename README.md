@@ -242,16 +242,16 @@ the static site generator.
 
 ## Instructions to Build
 
-### Using Nixpkgs
+### Using the Nix Flake
 
-With [nix](https://nixos.org/) installed, this hakyll static site generator
-can be built by running:
+With [nix](https://nixos.org/) installed and flakes enabled,
+the static site generator can be built by running:
 
 ```
-nix-build
+nix build
 ```
 
-and the resulting program can be run from `result/bin`, e.g.:
+The resulting program is run from `result/bin`, e.g.:
 
 ```
 ./result/bin/my-hakyll-blog build
@@ -264,6 +264,44 @@ env \
   HAKYLL_PROVIDER_DIRECTORY="provider-example.com" \
   ./result/bin/my-hakyll-blog build
 ```
+
+#### Development Shell
+
+`nix develop` starts a development shell,
+defined with [devenv](https://devenv.sh/) (`devenv.nix`).
+It provides GHC (and so `cabal` and `stack` can be used within it),
+`treefmt`, `just`, `actionlint` and `shellcheck`.
+
+The shell can also be loaded automatically with [direnv](https://direnv.net/),
+since `.envrc` contains a `use flake` line.
+It sets the `devenv-root` input to the current directory,
+which devenv needs to locate the project.
+When running `nix develop` by hand, the same override can be passed:
+
+```
+nix develop --override-input devenv-root "file+file://"<(printf %s "$PWD")
+```
+
+#### Running Tasks with just
+
+[just](https://just.systems/) is a command runner.
+Within the development shell, `just` lists the recipes in the `justfile`,
+e.g. `just lint-workflows` lints the GitHub Actions workflows with `actionlint`.
+
+#### Checking the Flake
+
+`nix flake check` is what the CI workflow runs
+(with the same `devenv-root` override as above).
+
+### Using Nixpkgs
+
+Without flakes, the generator can be built with the same `default.nix`:
+
+```
+nix-build
+```
+
+and the resulting program is run from `result/bin`, as above.
 
 ##### Installing to Nix User Environment
 
