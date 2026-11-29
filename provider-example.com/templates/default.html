@@ -11,9 +11,22 @@
         <!--
             jQuery & jQueryUI
         -->
-        <script src="https://code.jquery.com/jquery-2.1.4.min.js"></script>
-        <script src="https://code.jquery.com/ui/1.11.3/jquery-ui.min.js" ></script>
-        <link rel="stylesheet" type="text/css" href="https://code.jquery.com/ui/1.11.3/themes/smoothness/jquery-ui.css" />
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+                integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs"
+                crossorigin="anonymous"></script>
+        <!--
+            jQuery Migrate is here for jquery.tocify 1.9.0,
+            which calls the `load` shortcut on window (removed in jQuery 3).
+        -->
+        <script src="https://code.jquery.com/jquery-migrate-3.5.2.min.js"
+                integrity="sha384-q8xaSZ1piumPohq/TeRG7Teq801W0tUq/00Kt0PcnM9d4hb3w9+vMocDmnPq72ts"
+                crossorigin="anonymous"></script>
+        <script src="https://code.jquery.com/ui/1.14.1/jquery-ui.min.js"
+                integrity="sha384-SStJQoPipVtHHnIgUfDI+jTAbSyU+HMbhwt2XRRNpLIRFg9VguopT6Y4+cdOlkqg"
+                crossorigin="anonymous"></script>
+        <link rel="stylesheet" type="text/css" href="https://code.jquery.com/ui/1.14.1/themes/smoothness/jquery-ui.css"
+              integrity="sha384-IUy5/r9Ihkf8KKnMsd1BzkscCgiRNeS+JpJxqozy6rZVCGdsxhJ8an7uR6rtKqdG"
+              crossorigin="anonymous" />
 
         <!--
             Pandoc Style CSS
@@ -48,7 +61,9 @@
         <!--
             TOCify
         -->
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js"
+                integrity="sha384-sK4SNm3N2AB0BenW8hxrWXg5COujZ08vLIPJQF/7Rq3GelDftke8Q3kO5eahgj4H"
+                crossorigin="anonymous"></script>
         <!--
             Patched TOCify css file.
             (Don't want fixed `.tocify`).
