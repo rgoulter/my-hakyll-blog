@@ -160,7 +160,7 @@ main = do
       postListRules ("Posts tagged \"" ++ tag ++ "\"") postsPattern
 
     -- Blog categories:
-    --   to: tags/<tag>.html
+    --   to: categories/<category>.html
     tagsRules categories $ \tag postsPattern -> do
       route $ blogRoutePrefix idRoute
       postListRules ("Posts in category \"" ++ tag ++ "\"") postsPattern
@@ -278,8 +278,8 @@ teaserContext tags =
 -- | A context that contains
 --
 --     - A @$posts$@ field, which is HTML which contains all the post previews
---     - A @$navlinkolder$@ field, which links to the older page.
---     - A @$navlinkolder$@ field, which links to the newer page.
+--     - A @$nextPageUrl$@ field, which is the URL of the older page.
+--     - A @$previousPageUrl$@ field, which is the URL of the newer page.
 --     - A @$taglist$@ field, which is HTML which contains the tag cloud.
 --     - A @$categorylist$@ field, which is HTML which contains the list of categories.
 paginatedPreviewsContext :: Paginate -> Int -> Pattern -> Tags -> Tags -> Context String
