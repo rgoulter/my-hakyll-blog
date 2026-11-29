@@ -7,7 +7,6 @@ import qualified Data.HashMap.Strict as HM
 import Data.Hashable (Hashable, hashWithSalt)
 import Data.List (findIndex, intercalate, isPrefixOf, sortBy, tails)
 import Data.Maybe (fromMaybe, isNothing)
-import Data.Monoid (mappend)
 import Data.Time.Clock (UTCTime)
 import Data.Time.Format (defaultTimeLocale, parseTimeM)
 import GHC.IO.Encoding (setLocaleEncoding, utf8)
@@ -118,8 +117,8 @@ main = do
       compile $ do
         let postContext =
               field "nextPost" (lookupPostUrl nextPostHM)
-                `mappend` field "prevPost" (lookupPostUrl prevPostHM)
-                `mappend` postContextWithTags tags
+                <> field "prevPost" (lookupPostUrl prevPostHM)
+                <> postContextWithTags tags
 
         pandocCompiler'
           >>= saveSnapshot "postContent"
@@ -147,7 +146,7 @@ main = do
       compile $ do
         let allContext =
               constField "title" "Blog"
-                `mappend` defaultContext
+                <> defaultContext
 
         makeItem ""
           >>= loadAndApplyTemplate "templates/paginated_previews-body.html" (paginatedPreviewsContext paginate index itemsForPage tags categories)
@@ -182,7 +181,7 @@ main = do
       route $ blogRoutePrefix idRoute
       compile $ do
         -- Use the blogpost's body as its $description$ in the Atom feed.
-        let feedItemContext = defaultContext `mappend` bodyField "description"
+        let feedItemContext = defaultContext <> bodyField "description"
         posts <-
           fmap (take 10) . recentFirst
             =<< loadAllSnapshots postsGlob "postContent"
@@ -239,12 +238,12 @@ feedConfiguration =
 postListContext :: String -> Compiler [Item String] -> Context String
 postListContext title posts =
   constField "title" title
-    `mappend` listField "posts" postListItemContext posts
-    `mappend` defaultContext
+    <> listField "posts" postListItemContext posts
+    <> defaultContext
   where
     postListItemContext =
       dateField "date" "%B %e, %Y"
-        `mappend` defaultContext
+        <> defaultContext
 
 -- | A context that contains
 --
@@ -258,8 +257,8 @@ postListContext title posts =
 postContextWithTags :: Tags -> Context String
 postContextWithTags tags =
   tagsField "tags" tags
-    `mappend` dateField "date" "%B %e, %Y"
-    `mappend` defaultContext
+    <> dateField "date" "%B %e, %Y"
+    <> defaultContext
 
 -- | A context that contains
 --
@@ -274,7 +273,7 @@ postContextWithTags tags =
 teaserContext :: Tags -> Context String
 teaserContext tags =
   field "teaser" teaserBody
-    `mappend` postContextWithTags tags
+    <> postContextWithTags tags
 
 -- | A context that contains
 --
@@ -288,9 +287,9 @@ paginatedPreviewsContext paginate index itemsForPagePattern tags categories =
   field
     "posts"
     (const concatenatedPostTeaserBodies)
-    `mappend` tagCloudField "taglist" 80 200 tags
-    `mappend` tagListLinesField "categorylist" categories
-    `mappend` paginateContext paginate index
+    <> tagCloudField "taglist" 80 200 tags
+    <> tagListLinesField "categorylist" categories
+    <> paginateContext paginate index
   where
     allSnapshots :: Compiler [Item String]
     allSnapshots = recentFirst =<< loadAllSnapshots itemsForPagePattern "postContent"
