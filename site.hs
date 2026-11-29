@@ -3,9 +3,8 @@
 
 import Control.Applicative (Alternative (..))
 import Control.Monad ((>=>))
-import Data.HashMap.Strict qualified as HM
-import Data.Hashable (Hashable, hashWithSalt)
 import Data.List (findIndex, intercalate, isPrefixOf, sortBy, tails)
+import Data.Map.Strict qualified as Map
 import Data.Maybe (fromMaybe, isNothing)
 import Data.Time.Clock (UTCTime)
 import Data.Time.Format (defaultTimeLocale, parseTimeM)
@@ -104,8 +103,8 @@ main = do
 
     allPosts <- getMatches postsGlob
     let sortedPosts = sortIdentifiersByDate allPosts
-        -- build hashmap of prev/next posts
-        (prevPostHM, nextPostHM) = buildAdjacentPostsHashMap sortedPosts
+        -- build map of prev/next posts
+        (prevPostMap, nextPostMap) = buildAdjacentPostsMap sortedPosts
 
     -- Each blogpost,
     --     to: posts/<category>/<date>-<title>.markdown
@@ -116,8 +115,8 @@ main = do
       route $ blogRoutePrefix $ setExtension "html"
       compile $ do
         let postContext =
-              field "nextPost" (lookupPostUrl nextPostHM)
-                <> field "prevPost" (lookupPostUrl prevPostHM)
+              field "nextPost" (lookupPostUrl nextPostMap)
+                <> field "prevPost" (lookupPostUrl prevPostMap)
                 <> postContextWithTags tags
 
         pandocCompiler'
@@ -312,23 +311,20 @@ postListRules title postsPattern =
       >>= relativizeUrls
 
 --------------------------------------------------------------------------------
-type AdjPostHM = HM.HashMap Identifier Identifier
+type AdjPostMap = Map.Map Identifier Identifier
 
-instance Hashable Identifier where
-  hashWithSalt salt = hashWithSalt salt . show
+buildAdjacentPostsMap :: [Identifier] -> (AdjPostMap, AdjPostMap)
+buildAdjacentPostsMap posts =
+  let buildMap :: [Identifier] -> [Identifier] -> AdjPostMap
+      buildMap [] _ = Map.empty
+      buildMap _ [] = Map.empty
+      buildMap (k : ks) (v : vs) = Map.insert k v $ buildMap ks vs
+   in (buildMap (tail posts) posts, buildMap posts (tail posts))
 
-buildAdjacentPostsHashMap :: [Identifier] -> (AdjPostHM, AdjPostHM)
-buildAdjacentPostsHashMap posts =
-  let buildHM :: [Identifier] -> [Identifier] -> AdjPostHM
-      buildHM [] _ = HM.empty
-      buildHM _ [] = HM.empty
-      buildHM (k : ks) (v : vs) = HM.insert k v $ buildHM ks vs
-   in (buildHM (tail posts) posts, buildHM posts (tail posts))
-
-lookupPostUrl :: AdjPostHM -> Item String -> Compiler String
-lookupPostUrl hm post =
+lookupPostUrl :: AdjPostMap -> Item String -> Compiler String
+lookupPostUrl postMap post =
   let ident = itemIdentifier post
-      ident' = HM.lookup ident hm
+      ident' = Map.lookup ident postMap
    in (fmap (maybe empty toUrl) . (maybe empty getRoute)) ident'
 
 --------------------------------------------------------------------------------

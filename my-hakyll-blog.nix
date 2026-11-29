@@ -2,12 +2,11 @@
   mkDerivation,
   base,
   blaze-html,
+  containers,
   filepath,
   hakyll,
-  hashable,
   lib,
   time,
-  unordered-containers,
 }:
 mkDerivation {
   pname = "my-hakyll-blog";
@@ -18,11 +17,10 @@ mkDerivation {
   executableHaskellDepends = [
     base
     blaze-html
+    containers
     filepath
     hakyll
-    hashable
     time
-    unordered-containers
   ];
   license = lib.licenses.bsd3;
 }
