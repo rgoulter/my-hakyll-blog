@@ -2,7 +2,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 import Control.Applicative (Alternative (..))
-import Control.Monad (forM_, liftM, zipWithM_, (>=>))
+import Control.Monad ((>=>))
 import qualified Data.HashMap.Strict as HM
 import Data.Hashable (Hashable, hashWithSalt)
 import Data.List (findIndex, intercalate, isPrefixOf, sortBy, tails)
@@ -14,7 +14,7 @@ import GHC.IO.Encoding (setLocaleEncoding, utf8)
 import Hakyll
 import System.Environment (lookupEnv)
 import System.FilePath (takeFileName)
-import Text.Blaze.Html (preEscapedString, toHtml, toValue, (!))
+import Text.Blaze.Html (toHtml, toValue, (!))
 import Text.Blaze.Html.Renderer.String (renderHtml)
 import qualified Text.Blaze.Html5 as H
 import qualified Text.Blaze.Html5.Attributes as A
