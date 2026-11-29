@@ -28,3 +28,13 @@ jobs:
 
       - name: Run Nix Build
         run: nix build --print-build-logs .
+
+      - name: Build example site
+        run: |
+          work="$(mktemp -d)"
+          HAKYLL_PROVIDER_DIRECTORY=provider-example.com \
+          HAKYLL_DESTINATION_DIRECTORY="$work/site" \
+          HAKYLL_STORE_DIRECTORY="$work/store" \
+          HAKYLL_TMP_DIRECTORY="$work/tmp" \
+          HAKYLL_IN_MEMORY_CACHE=false \
+            ./result/bin/my-hakyll-blog build
