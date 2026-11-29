@@ -1,16 +1,15 @@
 cabal-version:      3.6
 name:               my-hakyll-blog
 version:            0.1.0.0
-
 synopsis:           Static site generator for Richard Goulter's blog
 description:
   Hakyll-based generator for a blog of Markdown posts,
   with tag and category listings, pagination and an Atom feed.
+
 license:            BSD-3-Clause
 license-file:       LICENSE
 author:             Richard Goulter
 maintainer:         'richard.goulter@gmail.com'
-
 copyright:          2014 Richard Goulter
 category:           Web
 build-type:         Simple
@@ -24,14 +23,14 @@ executable my-hakyll-blog
   -- other-modules:
   -- other-extensions:
   build-depends:
-      base                  >=4.15 && <5
-    , blaze-html            >=0.9 && <0.10
-    , filepath              >=1.4 && <1.6
+    , base                  >=4.15 && <5
+    , blaze-html            >=0.9  && <0.10
+    , filepath              >=1.4  && <1.6
     , hakyll                >=4.16 && <4.17
-    , hashable              >=1.3 && <1.6
-    , pandoc                >=3.0 && <4
-    , time                  >=1.9 && <1.15
-    , unordered-containers  >=0.2 && <0.3
+    , hashable              >=1.3  && <1.6
+    , pandoc                >=3.0  && <4
+    , time                  >=1.9  && <1.15
+    , unordered-containers  >=0.2  && <0.3
 
   ghc-options:      -threaded
 

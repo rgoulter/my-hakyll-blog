@@ -3,7 +3,7 @@
 
 import Control.Applicative (Alternative (..))
 import Control.Monad ((>=>))
-import qualified Data.HashMap.Strict as HM
+import Data.HashMap.Strict qualified as HM
 import Data.Hashable (Hashable, hashWithSalt)
 import Data.List (findIndex, intercalate, isPrefixOf, sortBy, tails)
 import Data.Maybe (fromMaybe, isNothing)
@@ -15,9 +15,9 @@ import System.Environment (lookupEnv)
 import System.FilePath (takeFileName)
 import Text.Blaze.Html (toHtml, toValue, (!))
 import Text.Blaze.Html.Renderer.String (renderHtml)
-import qualified Text.Blaze.Html5 as H
-import qualified Text.Blaze.Html5.Attributes as A
-import qualified Text.Pandoc as PD
+import Text.Blaze.Html5 qualified as H
+import Text.Blaze.Html5.Attributes qualified as A
+import Text.Pandoc qualified as PD
 import Text.Pandoc.Highlighting (Style, pygments, styleToCss)
 
 -- for tags, follow tutorial from:
