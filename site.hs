@@ -1,6 +1,7 @@
 --------------------------------------------------------------------------------
 {-# LANGUAGE OverloadedStrings #-}
 
+import Blog.Helpers
 import Control.Applicative (Alternative (..))
 import Control.Monad ((>=>))
 import Data.List (findIndex, intercalate, isPrefixOf, sortBy, tails)
@@ -25,9 +26,6 @@ import Text.Pandoc.Highlighting (Style, pygments, styleToCss)
 -- Glob for matching the *.markdown posts under subdirectories of /posts/<category>/
 postsGlob :: Pattern
 postsGlob = "posts/**.markdown"
-
-blogPageForPageNumber :: Int -> Identifier
-blogPageForPageNumber index = fromFilePath $ (if index == 1 then "" else show index ++ "/") ++ "index.html"
 
 --------------------------------------------------------------------------------
 hakyllConfigFromEnvironment :: IO Configuration
@@ -311,16 +309,6 @@ postListRules title postsPattern =
       >>= relativizeUrls
 
 --------------------------------------------------------------------------------
-type AdjPostMap = Map.Map Identifier Identifier
-
-buildAdjacentPostsMap :: [Identifier] -> (AdjPostMap, AdjPostMap)
-buildAdjacentPostsMap posts =
-  let buildMap :: [Identifier] -> [Identifier] -> AdjPostMap
-      buildMap [] _ = Map.empty
-      buildMap _ [] = Map.empty
-      buildMap (k : ks) (v : vs) = Map.insert k v $ buildMap ks vs
-   in (buildMap (tail posts) posts, buildMap posts (tail posts))
-
 lookupPostUrl :: AdjPostMap -> Item String -> Compiler String
 lookupPostUrl postMap post =
   let ident = itemIdentifier post
