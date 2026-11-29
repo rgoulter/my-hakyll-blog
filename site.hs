@@ -4,15 +4,12 @@
 import Blog.Helpers
 import Control.Applicative (Alternative (..))
 import Control.Monad ((>=>))
-import Data.List (findIndex, intercalate, isPrefixOf, sortBy, tails)
+import Data.List (intercalate)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (fromMaybe, isNothing)
-import Data.Time.Clock (UTCTime)
-import Data.Time.Format (defaultTimeLocale, parseTimeM)
+import Data.Maybe (catMaybes)
 import GHC.IO.Encoding (setLocaleEncoding, utf8)
 import Hakyll
 import System.Environment (lookupEnv)
-import System.FilePath (takeFileName)
 import Text.Blaze.Html (toHtml, toValue, (!))
 import Text.Blaze.Html.Renderer.String (renderHtml)
 import Text.Blaze.Html5 qualified as H
@@ -54,28 +51,8 @@ siteLayout =
 --------------------------------------------------------------------------------
 hakyllConfigFromEnvironment :: IO Configuration
 hakyllConfigFromEnvironment = do
-  maybeDestinationDirectory <- lookupEnv "HAKYLL_DESTINATION_DIRECTORY"
-  maybeStoreDirectory <- lookupEnv "HAKYLL_STORE_DIRECTORY"
-  maybeTmpDirectory <- lookupEnv "HAKYLL_TMP_DIRECTORY"
-  maybeProviderDirectory <- lookupEnv "HAKYLL_PROVIDER_DIRECTORY"
-  maybeDeployCommand <- lookupEnv "HAKYLL_DEPLOY_COMMAND"
-  maybeInMemoryCacheStr <- lookupEnv "HAKYLL_IN_MEMORY_CACHE"
-  maybePreviewHost <- lookupEnv "HAKYLL_PREVIEW_HOST"
-  maybePreviewPortStr <- lookupEnv "HAKYLL_PREVIEW_PORT"
-  -- inMemoryCache = False only if the env variable is set to "false".
-  let maybeInMemoryCache = ("false" ==) <$> maybeInMemoryCacheStr
-  let maybePreviewPort = read <$> maybePreviewPortStr
-  return
-    defaultConfiguration
-      { destinationDirectory = fromMaybe (destinationDirectory defaultConfiguration) maybeDestinationDirectory,
-        storeDirectory = fromMaybe (storeDirectory defaultConfiguration) maybeStoreDirectory,
-        tmpDirectory = fromMaybe (tmpDirectory defaultConfiguration) maybeTmpDirectory,
-        providerDirectory = fromMaybe (providerDirectory defaultConfiguration) maybeProviderDirectory,
-        deployCommand = fromMaybe (deployCommand defaultConfiguration) maybeDeployCommand,
-        inMemoryCache = fromMaybe (inMemoryCache defaultConfiguration) maybeInMemoryCache,
-        previewHost = fromMaybe (previewHost defaultConfiguration) maybePreviewHost,
-        previewPort = fromMaybe (previewPort defaultConfiguration) maybePreviewPort
-      }
+  variables <- traverse (\name -> fmap ((,) name) <$> lookupEnv name) hakyllEnvironmentVariables
+  return $ hakyllConfigFromLookup (`lookup` catMaybes variables)
 
 --------------------------------------------------------------------------------
 main :: IO ()
@@ -356,60 +333,9 @@ lookupPostUrl postMap post =
 
 --------------------------------------------------------------------------------
 teaserBody :: Item String -> Compiler String
-teaserBody item = do
-  let body = itemBody item
-  return $ extractTeaser . maxLengthTeaser . compactTeaser $ body
-  where
-    extractTeaser :: String -> String
-    extractTeaser [] = []
-    extractTeaser xs@(x : xr)
-      | "<!-- more -->" `isPrefixOf` xs = []
-      | otherwise = x : extractTeaser xr
-
-    maxLengthTeaser :: String -> String
-    maxLengthTeaser s =
-      if isNothing (findIndex (isPrefixOf "<!-- more -->") (tails s))
-        then unwords (take 60 (words s))
-        else s
-
-    compactTeaser :: String -> String
-    compactTeaser =
-      -- Composition of
-      -- (replaceAll <PAT> (const ""))
-      let toReplace =
-            [ "<iframe [^>]*>",
-              "<img [^>]*>",
-              "<p>",
-              "</p>",
-              "<blockquote>",
-              "</blockquote>",
-              "<strong>",
-              "</strong>",
-              "<ol>",
-              "</ol>",
-              "<ul>",
-              "</ul>",
-              "<li>",
-              "</li>",
-              "<h[0-9][^>]*>",
-              "</h[0-9]>",
-              "<pre.*",
-              "<a [^>]*>",
-              "</a>"
-            ]
-       in foldr (\pat f -> (replaceAll pat (const "")) . f) id toReplace
+teaserBody = return . teaserFromBody . itemBody
 
 --------------------------------------------------------------------------------
-sortIdentifiersByDate :: [Identifier] -> [Identifier]
-sortIdentifiersByDate identifiers =
-  sortBy (flip byDate) identifiers
-  where
-    byDate id1 id2 =
-      let fn1 = takeFileName $ toFilePath id1
-          fn2 = takeFileName $ toFilePath id2
-          parseTime' fn = parseTimeM True defaultTimeLocale "%Y-%m-%d" $ intercalate "-" $ take 3 $ splitAll "-" fn
-       in compare (parseTime' fn1 :: Maybe UTCTime) (parseTime' fn2 :: Maybe UTCTime)
-
 --------------------------------------------------------------------------------
 
 -- | Render a simple tag list in HTML, with the tag count next to the item
