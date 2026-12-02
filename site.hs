@@ -210,9 +210,7 @@ pandocCompiler' =
     defaultHakyllWriterOptions
       { PD.writerHighlightStyle = Just pandocHighlightStyle
       }
-    -- The post template emits the title as h1. A markdown # becomes h2.
-    -- Pandoc 3.7 dropped writerShiftHeadingLevelBy; headerShift is the
-    -- document transform used by --shift-heading-level-by.
+    -- The template already renders the title as h1; shift content headings down one level.
     (headerShift 1)
 
 --------------------------------------------------------------------------------
